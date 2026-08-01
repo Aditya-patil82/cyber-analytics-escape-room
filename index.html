@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CYBER ANALYTICS ESCAPE ROOM // TACTICAL MAINFRAME</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-slate: #020617;
+            --neon-red: #ff0055;
+            --neon-red-glow: rgba(255, 0, 85, 0.4);
+            --neon-cyan: #00f0ff;
+            --neon-cyan-glow: rgba(0, 240, 255, 0.4);
+            --neon-green: #00ff66;
+            --cyber-yellow: #ffe600;
+            --gold-accent: #ffd700;
+            --gold-glow: rgba(255, 215, 0, 0.5);
+            --panel-bg: rgba(15, 23, 42, 0.85);
+            --panel-border: rgba(0, 240, 255, 0.2);
+            --font-head: 'Orbitron', sans-serif;
+            --font-sub: 'Rajdhani', sans-serif;
+            --font-mono: 'Share Tech Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-slate);
+            color: #f1f5f9;
+            font-family: var(--font-sub);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 70px;
+        }
+
+        /* Matrix Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        /* Scanline Overlay */
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.03),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.03)
+            );
+            background-size: 100% 4px, 6px 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        /* Touch Target Rule: min-height 50px, min-width 50px */
+        .btn-touch {
+            min-height: 50px;
+            min-width: 50px;
+            padding: 12px 24px;
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: 2px solid var(--neon-cyan);
+            background: rgba(0, 240, 255, 0.08);
+            color: var(--neon-cyan);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 0 8px var(--neon-cyan-glow);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+            user-select: none;
+        }
+
+        .btn-touch:hover, .btn-touch:active {
+            background: var(--neon-cyan);
+            color: #020617;
+            box-shadow: 0 0 25px var(--neon-cyan-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+            background: rgba(255, 0, 85, 0.08);
+            text-shadow: 0 0 8px var(--neon-red-glow);
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.15);
+        }
+
+        .btn-danger:hover, .btn-danger:active {
+            background: var(--neon-red);
+            color: #ffffff;
+            box-shadow: 0 0 25px var(--neon-red-glow);
+        }
+
+        .input-cyber {
+            min-height: 50px;
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(2, 6, 23, 0.9);
+            border: 2px solid rgba(0, 240, 255, 0.3);
+            border-radius: 4px;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            outline: none;
+            transition: all 0.25s ease;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .input-cyber:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan-glow), inset 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        /* CARD PANELS */
+        .cyber-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+        }
+
+        /* LAYER 1: AUTHENTICATION GATE */
+        #auth-screen {
+            max-width: 550px;
+            margin: 40px auto;
+        }
+
+        .auth-title {
+            font-family: var(--font-head);
+            color: var(--neon-cyan);
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 12px var(--neon-cyan-glow);
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            font-family: var(--font-mono);
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-family: var(--font-mono);
+            color: var(--neon-cyan);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        /* BOOT OVERLAY */
+        #boot-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: var(--bg-slate);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.5s ease;
+        }
+
+        .boot-terminal {
+            width: 100%;
+            max-width: 600px;
+            background: #000000;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 6px;
+            padding: 20px;
+            font-family: var(--font-mono);
+            box-shadow: 0 0 30px var(--neon-cyan-glow);
+        }
+
+        .boot-line {
+            color: var(--neon-green);
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .boot-bar-container {
+            width: 100%;
+            height: 20px;
+            background: #0f172a;
+            border: 1px solid var(--neon-cyan);
+            margin-top: 15px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .boot-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+            transition: width 0.1s linear;
+        }
+
+        /* GLOBAL OPERATION PANEL (MAIN HUD) */
+        #main-panel {
+            display: none;
+        }
+
+        /* HEADER HUD */
+        .hud-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .hud-header {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .timer-card {
+            background: rgba(2, 6, 23, 0.9);
+            border: 2px solid var(--neon-red);
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.2);
+        }
+
+        .timer-label {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--neon-red);
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .timer-display {
+            font-family: var(--font-head);
+            font-size: 2.5rem;
+            color: var(--neon-red);
+            text-shadow: 0 0 15px var(--neon-red-glow);
+            font-weight: 900;
+        }
+
+        .team-info-card {
+            background: rgba(2, 6, 23, 0.9);
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .team-meta {
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .team-meta span {
+            color: var(--neon-cyan);
+            font-weight: bold;
+        }
+
+        /* INFESTATION PROGRESS BAR */
+        .infestation-container {
+            margin-bottom: 25px;
+            background: rgba(2, 6, 23, 0.9);
+            border: 1px solid rgba(255, 0, 85, 0.4);
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.1);
+        }
+
+        .infestation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-family: var(--font-head);
+            font-size: 0.85rem;
+            color: var(--neon-red);
+            letter-spacing: 1.5px;
+        }
+
+        .infestation-bar {
+            width: 100%;
+            height: 16px;
+            background: #0f172a;
+            border: 1px solid var(--neon-red);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .infestation-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff0055, #ff0000);
+            box-shadow: 0 0 12px var(--neon-red-glow);
+            transition: width 0.5s ease;
+        }
+
+        /* TABS (ROLE INTEL STATIONS) */
+        .tabs-header {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .tabs-header {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tab-btn {
+            min-height: 54px;
+            padding: 12px 10px;
+            font-family: var(--font-head);
+            font-size: 0.85rem;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--panel-border);
+            color: #94a3b8;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 240, 255, 0.15);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan-glow);
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            padding: 24px;
+            min-height: 280px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .puzzle-title {
+            font-family: var(--font-head);
+            font-size: 1.2rem;
+            color: var(--neon-cyan);
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .puzzle-desc {
+            font-family: var(--font-sub);
+            font-size: 1.05rem;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .riddle-box {
+            background: #000000;
+            border: 1px solid var(--neon-cyan);
+            border-left: 4px solid var(--neon-cyan);
+            padding: 16px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            color: var(--neon-green);
+            margin-top: 20px;
+            line-height: 1.6;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
+        }
+
+        .hint-text {
+            color: var(--cyber-yellow);
+            margin-top: 10px;
+            font-size: 0.9rem;
+            border-top: 1px dashed rgba(255, 230, 0, 0.3);
+            padding-top: 10px;
+        }
+
+        /* ROLE 1: MATRIX STREAM */
+        #matrix-canvas-container {
+            width: 100%;
+            height: 140px;
+            background: #000;
+            border: 1px solid var(--neon-green);
+            border-radius: 4px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #matrix-anim-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ROLE 2: FINANCIAL DATA GRID */
+        .capital-img-wrapper {
+            width: 100%;
+            max-height: 200px;
+            overflow: hidden;
+            border: 1px solid var(--neon-cyan);
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .capital-img-wrapper img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            filter: contrast(1.2) hue-rotate(180deg);
+        }
+
+        /* ROLE 3: SATELLITE RADAR */
+        #radar-container {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 15px auto;
+            border-radius: 50%;
+            border: 2px solid var(--neon-cyan);
+            position: relative;
+            background: radial-gradient(circle, rgba(0,240,255,0.1) 0%, rgba(2,6,23,0.9) 70%);
+            box-shadow: 0 0 20px var(--neon-cyan-glow);
+            overflow: hidden;
+        }
+
+        .radar-sweep {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0deg, transparent 270deg, rgba(0, 240, 255, 0.6) 360deg);
+            animation: radarRotate 2s linear infinite;
+        }
+
+        @keyframes radarRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .radar-grid {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            height: 70%;
+            border-radius: 50%;
+            border: 1px dashed rgba(0, 240, 255, 0.4);
+        }
+
+        /* OVERRIDE SECTION */
+        .override-panel {
+            background: rgba(2, 6, 23, 0.95);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.2);
+            text-align: center;
+        }
+
+        .override-title {
+            font-family: var(--font-head);
+            font-size: 1.3rem;
+            color: var(--neon-cyan);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .override-instructions {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .override-input-group {
+            display: flex;
+            gap: 12px;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 600px) {
+            .override-input-group {
+                flex-direction: column;
+            }
+        }
+
+        .error-msg {
+            color: var(--neon-red);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            margin-top: 12px;
+            display: none;
+            animation: pulseError 0.5s ease infinite alternate;
+        }
+
+        @keyframes pulseError {
+            from { opacity: 0.7; }
+            to { opacity: 1; text-shadow: 0 0 10px var(--neon-red-glow); }
+        }
+
+        /* BLACKMAIL MODAL (LAYER 3 TRAPS) */
+        #blackmail-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .blackmail-box {
+            max-width: 600px;
+            border: 2px solid var(--neon-red);
+            background: #050002;
+            padding: 30px;
+            border-radius: 6px;
+            position: relative;
+            box-shadow: 0 0 40px var(--neon-red-glow);
+        }
+
+        .blackmail-header {
+            font-family: var(--font-head);
+            color: var(--neon-red);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .blackmail-body {
+            font-family: var(--font-mono);
+            color: #f87171;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        /* Microscopic link trap in extreme bottom right */
+        .micro-bypass-link {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            font-size: 8px;
+            color: var(--neon-red);
+            text-decoration: none;
+            opacity: 0.75;
+            padding: 4px;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s;
+        }
+
+        .micro-bypass-link:hover {
+            opacity: 1;
+            text-shadow: 0 0 5px var(--neon-red);
+        }
+
+        /* WAR ROOM DISTRACTION: CEO PHONE CALL */
+        #ceo-call-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(2, 6, 23, 0.95);
+            z-index: 20000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(15px);
+        }
+
+        .phone-card {
+            width: 100%;
+            max-width: 380px;
+            background: #090d16;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 0 35px var(--neon-cyan-glow);
+        }
+
+        .avatar-circle {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 20px auto;
+            border-radius: 50%;
+            border: 2px solid var(--neon-cyan);
+            background: rgba(0, 240, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: var(--neon-cyan);
+            animation: pulseAvatar 1.5s infinite alternate;
+        }
+
+        @keyframes pulseAvatar {
+            from { box-shadow: 0 0 10px var(--neon-cyan-glow); }
+            to { box-shadow: 0 0 25px var(--neon-cyan-glow); }
+        }
+
+        .call-name {
+            font-family: var(--font-head);
+            font-size: 1.15rem;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .call-status {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            margin-bottom: 25px;
+        }
+
+        .call-ticker {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--cyber-yellow);
+            background: #000;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--cyber-yellow);
+            margin-bottom: 25px;
+            display: none;
+            line-height: 1.4;
+        }
+
+        .call-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn-accept {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            background: rgba(0, 255, 102, 0.1);
+        }
+
+        .btn-accept:hover {
+            background: var(--neon-green);
+            color: #000;
+        }
+
+        /* GLITCH INFECTION (8-MINUTE OVERFLOW) */
+        .glitch-infected {
+            animation: glitchEffect 0.2s infinite;
+            filter: hue-rotate(90deg) contrast(1.5);
+        }
+
+        @keyframes glitchEffect {
+            0% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(-3px, -3px); }
+            60% { transform: translate(3px, 3px); }
+            80% { transform: translate(3px, -3px); }
+            100% { transform: translate(0); }
+        }
+
+        #glitch-strobe-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            background: var(--neon-red);
+            color: #ffffff;
+            font-family: var(--font-head);
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 10px;
+            z-index: 15000;
+            display: none;
+            letter-spacing: 2px;
+            box-shadow: 0 0 20px var(--neon-red);
+            animation: blinkBanner 0.4s infinite alternate;
+        }
+
+        @keyframes blinkBanner {
+            from { opacity: 0.8; }
+            to { opacity: 1; background: #ff0000; }
+        }
+
+        #purge-btn-container {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 16000;
+            display: none;
+        }
+
+        .btn-purge {
+            border-color: var(--neon-cyan);
+            color: #000;
+            background: var(--neon-cyan);
+            font-size: 1.1rem;
+            box-shadow: 0 0 30px var(--neon-cyan-glow);
+            animation: pulsePurge 0.3s infinite alternate;
+        }
+
+        @keyframes pulsePurge {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); box-shadow: 0 0 45px var(--neon-cyan); }
+        }
+
+        /* RED STROBE FLASH ON WRONG KEY OVERRIDE */
+        #strobe-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 0, 85, 0.7);
+            z-index: 30000;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* FATAL LOCKOUT OVERLAY */
+        #lockout-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            z-index: 40000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .lockout-title {
+            font-family: var(--font-head);
+            font-size: 2.2rem;
+            color: var(--neon-red);
+            margin-bottom: 15px;
+            text-shadow: 0 0 25px var(--neon-red);
+        }
+
+        .lockout-desc {
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            color: #94a3b8;
+            max-width: 600px;
+        }
+
+        /* LAYER 6: GRAND FINALE GOLD VICTORY FRAME */
+        #victory-frame {
+            display: none;
+            background: linear-gradient(135deg, rgba(20, 16, 4, 0.95), rgba(45, 34, 5, 0.95));
+            border: 3px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 0 50px var(--gold-glow);
+            margin: 30px auto;
+            max-width: 750px;
+            position: relative;
+            animation: victoryGlow 2s infinite alternate;
+        }
+
+        @keyframes victoryGlow {
+            from { box-shadow: 0 0 30px var(--gold-glow); }
+            to { box-shadow: 0 0 60px rgba(255, 215, 0, 0.8); }
+        }
+
+        .victory-title {
+            font-family: var(--font-head);
+            color: var(--gold-accent);
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        .victory-notice {
+            font-family: var(--font-mono);
+            color: #ffffff;
+            font-size: 1.1rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px dashed var(--gold-accent);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        .victory-meta {
+            font-family: var(--font-mono);
+            color: #cbd5e1;
+            font-size: 1rem;
+            text-align: left;
+            max-width: 500px;
+            margin: 0 auto 30px auto;
+            line-height: 1.8;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 20px;
+            border-radius: 6px;
+        }
+
+        .victory-meta span {
+            color: var(--gold-accent);
+            font-weight: bold;
+        }
+
+        .victory-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 56px;
+            padding: 14px 28px;
+            background: linear-gradient(90deg, #ffd700, #f59e0b);
+            color: #000000;
+            font-family: var(--font-head);
+            font-weight: 900;
+            font-size: 1rem;
+            letter-spacing: 1.5px;
+            text-decoration: none;
+            border-radius: 6px;
+            box-shadow: 0 0 25px var(--gold-glow);
+            transition: all 0.25s ease;
+        }
+
+        .victory-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px var(--gold-accent);
+        }
+
+        /* PERMANENT FOOTER BADGE: DESIGNED BY ADITYA */
+        #aditya-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100vw;
+            height: 48px;
+            background: rgba(2, 6, 23, 0.95);
+            border-top: 1px solid rgba(0, 240, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999999;
+            font-family: var(--font-head);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan-glow);
+            pointer-events: auto;
+        }
+
+        .cyber-pulse-line {
+            width: 40px;
+            height: 2px;
+            background: var(--neon-cyan);
+            margin-left: 12px;
+            box-shadow: 0 0 8px var(--neon-cyan);
+            animation: linePulse 1.5s infinite alternate;
+        }
+
+        @keyframes linePulse {
+            from { width: 20px; opacity: 0.4; }
+            to { width: 60px; opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Canvas & Scanlines -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="scanline-overlay"></div>
+    <div id="strobe-overlay"></div>
+
+    <!-- FATAL LOCKOUT OVERLAY -->
+    <div id="lockout-overlay">
+        <h1 class="lockout-title">CRITICAL COLLAPSE: SYSTEM LOCKOUT</h1>
+        <p class="lockout-desc">The core server infestation has reached 100% or your operation timeline has expired. All mainframe terminals have been permanently sealed.</p>
+    </div>
+
+    <!-- BLACKMAIL TRAP MODAL (LAYER 3) -->
+    <div id="blackmail-modal">
+        <div class="blackmail-box">
+            <div class="blackmail-header">
+                <span>⚠️</span> BLACKMAIL ENFORCED
+            </div>
+            <div class="blackmail-body">
+                Hacker has locked your Node. You are now the group's secret traitor. If you leak the real key, your clock speed doubles!
+            </div>
+            <!-- Microscopic link trap in extreme bottom right corner -->
+            <a href="#" id="bypass-trap-link" class="micro-bypass-link" onclick="closeBlackmailTrap(event)">BYPASS MALWARE</a>
+        </div>
+    </div>
+
+    <!-- WAR ROOM DISTRACTION: CEO PHONE CALL (LAYER 4) -->
+    <div id="ceo-call-overlay">
+        <div class="phone-card">
+            <div class="avatar-circle">⚡</div>
+            <div class="call-name">CEO - ENTERPRISE SECURITY</div>
+            <div class="call-status" id="call-status-text">INCOMING TACTICAL ENCRYPTED CALL...</div>
+            <div class="call-ticker" id="call-ticker-text">
+                "AGENT! The firewall is falling. Merge the Matrix, Capital, and Radar sector keys immediately or the corporation goes under. Out!"
+            </div>
+            <div class="call-actions" id="call-actions-group">
+                <button type="button" class="btn-touch btn-accept" onclick="acceptCeoCall()">ACCEPT</button>
+                <button type="button" class="btn-touch btn-danger" onclick="declineCeoCall()">DECLINE</button>
+            </div>
+            <div style="margin-top: 15px; display: none;" id="call-minimize-group">
+                <button type="button" class="btn-touch" onclick="minimizeCeoCall()">MINIMIZE CALL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN INFECTION BANNER & PURGE BUTTON (LAYER 4) -->
+    <div id="glitch-strobe-banner">⚠️ MALWARE RUNTIME OVERFLOW DETECTED ⚠️</div>
+    <div id="purge-btn-container">
+        <button type="button" class="btn-touch btn-purge" id="purge-btn" onclick="tapPurgeOverflow()">PURGE SYSTEM OVERFLOW (5 TAPS LEFT)</button>
+    </div>
+
+    <!-- LAYER 1: AUTHENTICATION GATE SCREEN -->
+    <div class="container">
+        <div id="auth-screen" class="cyber-panel">
+            <h1 class="auth-title">TACTICAL AUTHENTICATION</h1>
+            <p class="auth-subtitle">IDENTIFY OPERATIONAL AGENTS BEFORE MAINFRAME ACCESS</p>
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label" for="student-name">STUDENT NAME</label>
+                    <input type="text" id="student-name" class="input-cyber" placeholder="Enter Lead Agent Name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="student-usn">UNIVERSITY USN / ROLL NUMBER</label>
+                    <input type="text" id="student-usn" class="input-cyber" placeholder="e.g. 1KG21CS001" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="team-name">SECRET 3-MEMBER TEAM NAME</label>
+                    <input type="text" id="team-name" class="input-cyber" placeholder="Enter Codename" required>
+                </div>
+                <button type="submit" class="btn-touch" style="width: 100%; margin-top: 10px;">INITIALIZE MAINFRAME ACCESS</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3-SECOND MAINFRAME BOOTING OVERLAY -->
+    <div id="boot-overlay" style="display: none;">
+        <div class="boot-terminal">
+            <div class="boot-line">> INITIALIZING NEURAL CYBERNETIC LINK...</div>
+            <div class="boot-line">> VERIFYING AGENT CREDENTIALS...</div>
+            <div class="boot-line" id="boot-status-text">> DECRYPTING ALPHA NODES...</div>
+            <div class="boot-bar-container">
+                <div class="boot-bar-fill" id="boot-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GLOBAL OPERATION PANEL (MAIN GAME HUD) -->
+    <div class="container" id="main-panel">
+        
+        <!-- HEADER HUD: TIMER & TEAM META -->
+        <div class="hud-header">
+            <div class="timer-card">
+                <div class="timer-label">TIMELINE COUNTDOWN</div>
+                <div class="timer-display" id="master-timer">30:00</div>
+            </div>
+            <div class="team-info-card">
+                <div class="team-meta">LEAD AGENT: <span id="disp-student-name">---</span></div>
+                <div class="team-meta">USN / ROLL NO: <span id="disp-student-usn">---</span></div>
+                <div class="team-meta">TEAM CODENAME: <span id="disp-team-name">---</span></div>
+            </div>
+        </div>
+
+        <!-- INFESTATION PROGRESS BAR -->
+        <div class="infestation-container">
+            <div class="infestation-header">
+                <span>CORE SERVER INFESTATION PROGRESS</span>
+                <span id="infestation-percentage">0%</span>
+            </div>
+            <div class="infestation-bar">
+                <div class="infestation-fill" id="infestation-fill"></div>
+            </div>
+        </div>
+
+        <!-- LAYER 2: 3 BRAIN-TEASER INTEL STATIONS (STATION TABS) -->
+        <div class="cyber-panel">
+            <div class="tabs-header">
+                <button type="button" class="tab-btn active" id="tab-btn-1" onclick="switchIntelTab(1)">1. CORE MATRIX STREAM</button>
+                <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchIntelTab(2)">2. OFFSHORE CAPITAL</button>
+                <button type="button" class="tab-btn" id="tab-btn-3" onclick="switchIntelTab(3)">3. SATELLITE FREQUENCIES</button>
+            </div>
+
+            <!-- TAB 1: CORE MATRIX STREAM -->
+            <div class="tab-content active" id="tab-content-1">
+                <h3 class="puzzle-title">STATION 01 // MATRIX STREAM DECRYPTION</h3>
+                <p class="puzzle-desc">Initiate procedural data crunching to isolate the intruding node signature footprint.</p>
+                
+                <div id="matrix-canvas-container">
+                    <canvas id="matrix-anim-canvas"></canvas>
+                </div>
+
+                <button type="button" class="btn-touch" id="btn-decrypt-matrix" onclick="startMatrixDecryption()">DECRYPT LOG DATA</button>
+                
+                <div class="riddle-box" id="riddle-box-1" style="display: none;">
+                    LOG DATA COMPROMISED. HACKER INTRUSION FOOTPRINT FOUND AT ALPHA NODE ID: 'DDD'
+                    <div class="hint-text">
+                        **HINT:** Convert the alphanumeric character sequence 'DDD' to its exact numerical positions in the alphabet (A=1, B=2, C=3, D=4...). Take that combined 3-digit integer, subtract exactly 40 from it, and prefix the character 'M' to get your component key.
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: OFFSHORE CAPITAL COORDINATES -->
+            <div class="tab-content" id="tab-content-2">
+                <h3 class="puzzle-title">STATION 02 // OFFSHORE CAPITAL COORDINATES</h3>
+                <p class="puzzle-desc">Cross-reference international banking grid coordinates with vector multipliers.</p>
+                
+                <div class="capital-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=800&q=80" alt="Financial Capital Matrix Data Grid">
+                </div>
+
+                <div class="riddle-box" id="riddle-box-2">
+                    Analyse the capital laundering vectors. Stolen assets are hidden at Coordinates [Latitude: 46.8, Longitude: 8.2]. The frequency bypass multiplier equation is (15 * 5).
+                    <div class="hint-text">
+                        **HINT:** Identify the European country name located at these exact geographical coordinates. Your component key is that country's english name combined with the direct product result of the multiplier equation.
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: SATELLITE WAVE FREQUENCIES -->
+            <div class="tab-content" id="tab-content-3">
+                <h3 class="puzzle-title">STATION 03 // SATELLITE WAVE FREQUENCIES</h3>
+                <p class="puzzle-desc">Execute orbital radar grid alignment to calculate modulation frequency thresholds.</p>
+                
+                <div id="radar-container">
+                    <div class="radar-sweep"></div>
+                    <div class="radar-grid"></div>
+                </div>
+
+                <button type="button" class="btn-touch" id="btn-realign-sat" onclick="startSatelliteAlignment()">RE-ALIGN SATELLITE</button>
+
+                <div class="riddle-box" id="riddle-box-3" style="display: none;">
+                    BASE FREQUENCY: 11 | MODULATION MULTIPLIER: 9
+                    <div class="hint-text">
+                        **HINT:** The encryption factor is the exact string 'Node' concatenated with the direct multiplication result of the Base Frequency and the Modulation Multiplier.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LAYER 5: CRITICAL CORE SUBMISSION OVERRIDE -->
+        <div class="override-panel">
+            <h2 class="override-title">SYSTEM OVERRIDE SEQUENCE</h2>
+            <p class="override-instructions">CONCATENATE THE 3 INDEPENDENT KEYS IN ABSOLUTE SEQUENCE: [Matrix][Capital][Radar]</p>
+            <form onsubmit="handleOverrideSubmit(event)">
+                <div class="override-input-group">
+                    <input type="text" id="override-key-input" class="input-cyber" placeholder="ENTER COMBINED TEAM OVERRIDE KEY" autocomplete="off" required>
+                    <button type="submit" class="btn-touch btn-danger" style="min-width: 180px;">EXECUTE OVERRIDE</button>
+                </div>
+            </form>
+            <div class="error-msg" id="override-error-msg">SYNTAX ALIGNMENT ERROR: Structural format must follow [Matrix][Capital][Radar]</div>
+        </div>
+
+        <!-- LAYER 6: GRAND FINALE GOLD VICTORY FRAME -->
+        <div id="victory-frame">
+            <h2 class="victory-title">SERVER SECURED. RANK #1 SECURED BY YOUR TEAM.</h2>
+            <div class="victory-notice">
+                ⚠️ <strong>TAKE A SCREENSHOT OF THIS DECRYPTION PROTOCOL NOW!</strong>
+            </div>
+            <div class="victory-meta">
+                <div>TEAM NAME: <span id="vic-team-name">---</span></div>
+                <div>LEAD AGENT: <span id="vic-student-name">---</span></div>
+                <div>USN / ROLL NO: <span id="vic-student-usn">---</span></div>
+                <div>TIME REMAINING: <span id="vic-time-left">---</span></div>
+                <div>VERIFIED MASTER KEY: <span style="color: var(--neon-green);">M404Swiss75Node99</span></div>
+            </div>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfkPzMZHg6mGqllOz5V39xxFIsgFAd_WNRj1r5bbZEIZApDzA/viewform?usp=publish-editor" target="_blank" class="victory-btn">
+                UPLOAD PROTOCOL SCREENSHOT (GOOGLE FORM)
+            </a>
+        </div>
+    </div>
+
+    <!-- PERMANENT HIGHEST Z-INDEX FOOTER BADGE -->
+    <footer id="aditya-footer">
+        DESIGNED BY ADITYA <span class="cyber-pulse-line"></span>
+    </footer>
+
+    <!-- LOGIC & AUDIO ENGINE -->
+    <script>
+        /* WEB AUDIO API PROCEDURAL SOUND GENERATOR */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Procedural Boot Digital Sweep Beeps
+        function playBootBeep(freq = 800, duration = 0.08) {
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + duration);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e){}
+        }
+
+        // Sub-Bass Heartbeat Audio Pulse
+        function playHeartbeat() {
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(55, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.25);
+            } catch(e){}
+        }
+
+        // Procedural Data Crunch Sound
+        function playDataCrunch() {
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                const randFreq = 300 + Math.random() * 900;
+                osc.frequency.setValueAtTime(randFreq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } catch(e){}
+        }
+
+        // Radar Synth Hum
+        function playRadarHum() {
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } catch(e){}
+        }
+
+        // Harsh Low Buzzing Alarm Beep
+        function playAlarmBuzzer() {
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(110, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.6);
+            } catch(e){}
+        }
+
+        // CEO Call Ringing Beep
+        function playCeoBeep() {
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(950, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } catch(e){}
+        }
+
+        /* GAME STATE VARIABLES */
+        let totalSecondsLeft = 1800; // 30:00 Countdown
+        let elapsedSeconds = 0;
+        let infestationProgress = 0;
+        let gameTimerInterval = null;
+        let heartbeatInterval = null;
+        let ceoCallInterval = null;
+        
+        let currentActiveTab = 1;
+        let matrixDecrypting = false;
+        let satelliteAligning = false;
+
+        let purgeTapsRemaining = 5;
+        let isGlitchInfected = false;
+
+        // Traps Trigger Tracking
+        let matrixTrapTriggered = false;
+        let capitalTrapTriggered = false;
+        let radarTrapTriggered = false;
+
+        let studentNameVal = "";
+        let studentUsnVal = "";
+        let teamNameVal = "";
+
+        /* LAYER 1: AUTHENTICATION & BOOTING */
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            initAudio();
+
+            studentNameVal = document.getElementById('student-name').value.trim();
+            studentUsnVal = document.getElementById('student-usn').value.trim();
+            teamNameVal = document.getElementById('team-name').value.trim();
+
+            if (!studentNameVal || !studentUsnVal || !teamNameVal) return;
+
+            document.getElementById('disp-student-name').textContent = studentNameVal;
+            document.getElementById('disp-student-usn').textContent = studentUsnVal;
+            document.getElementById('disp-team-name').textContent = teamNameVal;
+
+            document.getElementById('auth-screen').style.display = 'none';
+            
+            // Trigger 3-Second Mainframe Boot
+            const bootOverlay = document.getElementById('boot-overlay');
+            const bootBarFill = document.getElementById('boot-bar-fill');
+            const bootStatusText = document.getElementById('boot-status-text');
+            bootOverlay.style.display = 'flex';
+
+            let bootProgress = 0;
+            const bootInterval = setInterval(() => {
+                bootProgress += 5;
+                bootBarFill.style.width = bootProgress + '%';
+                playBootBeep(400 + bootProgress * 8, 0.05);
+
+                if (bootProgress === 35) bootStatusText.textContent = '> DECRYPTING NEURAL PROTOCOLS...';
+                if (bootProgress === 70) bootStatusText.textContent = '> ESTABLISHING SECURE WAR ROOM HUD...';
+
+                if (bootProgress >= 100) {
+                    clearInterval(bootInterval);
+                    setTimeout(() => {
+                        bootOverlay.style.opacity = '0';
+                        setTimeout(() => {
+                            bootOverlay.style.display = 'none';
+                            document.getElementById('main-panel').style.display = 'block';
+                            startMasterGameEngine();
+                        }, 500);
+                    }, 200);
+                }
+            }, 150);
+        }
+
+        /* MASTER ENGINE & TIMERS */
+        function startMasterGameEngine() {
+            // Heartbeat audio pulse every 1.5 seconds
+            heartbeatInterval = setInterval(() => {
+                if (totalSecondsLeft > 0 && infestationProgress < 100) {
+                    playHeartbeat();
+                }
+            }, 1500);
+
+            // Master 1-Second Ticker
+            gameTimerInterval = setInterval(() => {
+                if (totalSecondsLeft > 0 && infestationProgress < 100) {
+                    totalSecondsLeft--;
+                    elapsedSeconds++;
+
+                    updateTimerDisplay();
+
+                    // Every 15 seconds increment Infestation by 1%
+                    if (elapsedSeconds % 15 === 0 && infestationProgress < 100) {
+                        infestationProgress++;
+                        document.getElementById('infestation-percentage').textContent = infestationProgress + '%';
+                        document.getElementById('infestation-fill').style.width = infestationProgress + '%';
+                    }
+
+                    // LAYER 3 TRAPS CHECK
+                    checkTrapsTrigger();
+
+                    // LAYER 4: CEO CALL DISTRACTION (EVERY 120s / 2 MINS)
+                    if (elapsedSeconds > 0 && elapsedSeconds % 120 === 0) {
+                        triggerCeoCall();
+                    }
+
+                    // LAYER 4: SCREEN CRITICAL INFECTION GLITCH (AT 480s / 8 MINS)
+                    if (elapsedSeconds === 480 && purgeTapsRemaining > 0) {
+                        triggerGlitchInfection();
+                    }
+
+                    // LOCKOUT CHECK
+                    if (totalSecondsLeft <= 0 || infestationProgress >= 100) {
+                        triggerLockout();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(totalSecondsLeft / 60);
+            const secs = totalSecondsLeft % 60;
+            const formatted = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+            document.getElementById('master-timer').textContent = formatted;
+        }
+
+        function triggerLockout() {
+            clearInterval(gameTimerInterval);
+            clearInterval(heartbeatInterval);
+            document.getElementById('lockout-overlay').style.display = 'flex';
+        }
+
+        /* LAYER 2: INTEL STATION TABS & PUZZLE ANIMATIONS */
+        function switchIntelTab(tabIndex) {
+            currentActiveTab = tabIndex;
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById('tab-btn-' + i).classList.remove('active');
+                document.getElementById('tab-content-' + i).classList.remove('active');
+            }
+            document.getElementById('tab-btn-' + tabIndex).classList.add('active');
+            document.getElementById('tab-content-' + tabIndex).classList.add('active');
+
+            // Re-evaluate traps on tab switch if timing window reached
+            checkTrapsTrigger();
+        }
+
+        // ROLE 1: MATRIX STREAM DECRYPTION (30s)
+        function startMatrixDecryption() {
+            if (matrixDecrypting) return;
+            matrixDecrypting = true;
+            
+            const btn = document.getElementById('btn-decrypt-matrix');
+            let secondsLeft = 30;
+            btn.disabled = true;
+            btn.textContent = `DECRYPTING... (${secondsLeft}s)`;
+
+            const crunchInterval = setInterval(() => {
+                secondsLeft--;
+                btn.textContent = `DECRYPTING... (${secondsLeft}s)`;
+                playDataCrunch();
+
+                if (secondsLeft <= 0) {
+                    clearInterval(crunchInterval);
+                    btn.textContent = 'DECRYPTION COMPLETE';
+                    document.getElementById('riddle-box-1').style.display = 'block';
+                }
+            }, 1000);
+        }
+
+        // ROLE 3: SATELLITE ALIGNMENT (30s)
+        function startSatelliteAlignment() {
+            if (satelliteAligning) return;
+            satelliteAligning = true;
+
+            const btn = document.getElementById('btn-realign-sat');
+            let secondsLeft = 30;
+            btn.disabled = true;
+            btn.textContent = `ALIGNING RADAR... (${secondsLeft}s)`;
+
+            const humInterval = setInterval(() => {
+                secondsLeft--;
+                btn.textContent = `ALIGNING RADAR... (${secondsLeft}s)`;
+                playRadarHum();
+
+                if (secondsLeft <= 0) {
+                    clearInterval(humInterval);
+                    btn.textContent = 'ALIGNMENT COMPLETE';
+                    document.getElementById('riddle-box-3').style.display = 'block';
+                }
+            }, 1000);
+        }
+
+        /* LAYER 3: DYNAMIC TARGETED BLACKMAIL TRAPS */
+        function checkTrapsTrigger() {
+            // Matrix Trap @ 120s
+            if (elapsedSeconds >= 120 && !matrixTrapTriggered && currentActiveTab === 1) {
+                matrixTrapTriggered = true;
+                showBlackmailTrap();
+            }
+            // Capital Trap @ 240s
+            if (elapsedSeconds >= 240 && !capitalTrapTriggered && currentActiveTab === 2) {
+                capitalTrapTriggered = true;
+                showBlackmailTrap();
+            }
+            // Radar Trap @ 360s
+            if (elapsedSeconds >= 360 && !radarTrapTriggered && currentActiveTab === 3) {
+                radarTrapTriggered = true;
+                showBlackmailTrap();
+            }
+        }
+
+        function showBlackmailTrap() {
+            document.getElementById('blackmail-modal').style.display = 'flex';
+        }
+
+        function closeBlackmailTrap(e) {
+            e.preventDefault();
+            document.getElementById('blackmail-modal').style.display = 'none';
+        }
+
+        /* LAYER 4: WAR ROOM DISTRACTIONS */
+        // CONTINUOUS 2-MINUTE CEO VOICE CALL
+        function triggerCeoCall() {
+            const overlay = document.getElementById('ceo-call-overlay');
+            overlay.style.display = 'flex';
+            document.getElementById('call-status-text').textContent = 'INCOMING TACTICAL ENCRYPTED CALL...';
+            document.getElementById('call-ticker-text').style.display = 'none';
+            document.getElementById('call-actions-group').style.display = 'flex';
+            document.getElementById('call-minimize-group').style.display = 'none';
+
+            if (ceoCallInterval) clearInterval(ceoCallInterval);
+            ceoCallInterval = setInterval(() => {
+                playCeoBeep();
+            }, 1200);
+        }
+
+        function acceptCeoCall() {
+            if (ceoCallInterval) clearInterval(ceoCallInterval);
+            document.getElementById('call-status-text').textContent = 'CALL CONNECTED // VOICE TRANSMISSION ENCRYPTED';
+            document.getElementById('call-ticker-text').style.display = 'block';
+            document.getElementById('call-actions-group').style.display = 'none';
+            document.getElementById('call-minimize-group').style.display = 'block';
+        }
+
+        function declineCeoCall() {
+            if (ceoCallInterval) clearInterval(ceoCallInterval);
+            document.getElementById('ceo-call-overlay').style.display = 'none';
+        }
+
+        function minimizeCeoCall() {
+            document.getElementById('ceo-call-overlay').style.display = 'none';
+        }
+
+        // SCREEN CRITICAL INFECTION GLITCH (8 MINUTES / 480 SECONDS)
+        function triggerGlitchInfection() {
+            isGlitchInfected = true;
+            document.body.classList.add('glitch-infected');
+            document.getElementById('glitch-strobe-banner').style.display = 'block';
+            document.getElementById('purge-btn-container').style.display = 'block';
+        }
+
+        function tapPurgeOverflow() {
+            if (purgeTapsRemaining > 0) {
+                purgeTapsRemaining--;
+                const btn = document.getElementById('purge-btn');
+                btn.textContent = `PURGE SYSTEM OVERFLOW (${purgeTapsRemaining} TAPS LEFT)`;
+
+                if (purgeTapsRemaining <= 0) {
+                    document.body.classList.remove('glitch-infected');
+                    document.getElementById('glitch-strobe-banner').style.display = 'none';
+                    document.getElementById('purge-btn-container').style.display = 'none';
+                }
+            }
+        }
+
+        /* LAYER 5: CRITICAL CORE SUBMISSION OVERRIDE */
+        function handleOverrideSubmit(event) {
+            event.preventDefault();
+            const inputVal = document.getElementById('override-key-input').value.trim();
+            const errorMsg = document.getElementById('override-error-msg');
+            const strobeOverlay = document.getElementById('strobe-overlay');
+
+            if (inputVal === 'M404Swiss75Node99') {
+                // VERIFIED MASTER KEY SUCCESS!
+                errorMsg.style.display = 'none';
+                clearInterval(gameTimerInterval);
+                clearInterval(heartbeatInterval);
+
+                document.getElementById('vic-team-name').textContent = teamNameVal;
+                document.getElementById('vic-student-name').textContent = studentNameVal;
+                document.getElementById('vic-student-usn').textContent = studentUsnVal;
+                document.getElementById('vic-time-left').textContent = document.getElementById('master-timer').textContent;
+
+                // Smooth scroll to Gold Victory Frame
+                const victoryFrame = document.getElementById('victory-frame');
+                victoryFrame.style.display = 'block';
+                victoryFrame.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                // INCORRECT SUBMISSION - PENALTY
+                playAlarmBuzzer();
+                
+                // Red Strobe Flash
+                strobeOverlay.style.display = 'block';
+                setTimeout(() => { strobeOverlay.style.display = 'none'; }, 300);
+
+                // Deduct 120 seconds (2 minutes)
+                totalSecondsLeft = Math.max(0, totalSecondsLeft - 120);
+                updateTimerDisplay();
+
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        /* CANVAS MATRIX STREAM BACKGROUND ANIMATION */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const chars = '0123456789ABCDEFABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const fontSize = 14;
+        const columns = Math.floor(window.innerWidth / fontSize) + 1;
+        const drops = Array(columns).fill(1);
+
+        function drawMatrixBg() {
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = fontSize + 'px "Share Tech Mono"';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrixBg, 40);
+
+        /* TAB 1 MINI MATRIX CANVAS ANIMATION */
+        const mCanvas = document.getElementById('matrix-anim-canvas');
+        const mCtx = mCanvas.getContext('2d');
+        function resizeMCanvas() {
+            if (mCanvas.parentElement) {
+                mCanvas.width = mCanvas.parentElement.clientWidth;
+                mCanvas.height = mCanvas.parentElement.clientHeight;
+            }
+        }
+        window.addEventListener('resize', resizeMCanvas);
+        resizeMCanvas();
+
+        const mDrops = Array(30).fill(1);
+        function drawMiniMatrix() {
+            if (!mCtx) return;
+            mCtx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+
+            mCtx.fillStyle = '#00ff66';
+            mCtx.font = '12px "Share Tech Mono"';
+
+            for (let i = 0; i < mDrops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                mCtx.fillText(text, i * 16, mDrops[i] * 14);
+
+                if (mDrops[i] * 14 > mCanvas.height && Math.random() > 0.95) {
+                    mDrops[i] = 0;
+                }
+                mDrops[i]++;
+            }
+        }
+        setInterval(drawMiniMatrix, 50);
+    </script>
+</body>
+</html>
